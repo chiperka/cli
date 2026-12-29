@@ -75,6 +75,8 @@ type CreateRunRequest struct {
 	// RegistryAuth lets the workers pull private images with the submitter's credentials
 	// (e.g. a CI job token). The hub keeps them in memory only for the lifetime of the run.
 	RegistryAuth []RegistryAuth `json:"registry_auth,omitempty"`
+	// Origin is the commit and the CI job the run comes from; hubs before 1.8 ignore it.
+	Origin *Origin `json:"origin,omitempty"`
 }
 
 // RegistryAuth holds credentials for pulling images from Host.
@@ -501,6 +503,7 @@ func BuildSubmission(tests *model.TestCollection, services *model.ServiceTemplat
 		},
 		ProjectID:    projectID,
 		RegistryAuth: RegistryAuthFromEnv(),
+		Origin:       OriginFromEnv(),
 	}
 
 	for _, suite := range tests.Suites {
